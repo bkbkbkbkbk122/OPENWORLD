@@ -221,7 +221,7 @@ function palmCrownGeo(seed) {
     g.computeVertexNormals(); g.rotateY(a); geos.push(g.toNonIndexed());
   }
   // coconuts
-  for (let k = 0; k < 4; k++) { const s = new THREE.SphereGeometry(0.16, 6, 5); s.translate(Math.cos(k * 1.7) * .28, -0.25, Math.sin(k * 1.7) * .28); s.deleteAttribute('uv'); s.setAttribute('uv', new THREE.Float32BufferAttribute(new Float32Array(s.attributes.position.count * 2).fill(0.02), 2)); geos.push(s.toNonIndexed()); }
+  for (let k = 0; k < 3; k++) { const s = new THREE.IcosahedronGeometry(0.16, 0); s.translate(Math.cos(k * 1.7) * .28, -0.25, Math.sin(k * 1.7) * .28); s.deleteAttribute('uv'); s.setAttribute('uv', new THREE.Float32BufferAttribute(new Float32Array(s.attributes.position.count * 2).fill(0.02), 2)); geos.push(s.toNonIndexed()); }
   return mergeNonIndexed(geos);
 }
 function coniferGeo(seed) {
@@ -325,7 +325,8 @@ export function buildVegetation(world, preset) {
     for (const arr of byChunk.values()) for (const [geo, mat] of types[type].parts) {
       const im = new THREE.InstancedMesh(geo, mat, arr.length);
       arr.forEach((it, i) => { q.setFromAxisAngle(up, it[4]); sv.setScalar(it[3]); pv.set(it[0], it[1] - 0.1, it[2]); m4.compose(pv, q, sv); im.setMatrixAt(i, m4); });
-      im.computeBoundingSphere(); im.castShadow = type !== 'bush'; im.receiveShadow = true;
+      im.computeBoundingSphere(); const cc = im.boundingSphere.center; const urban = cc.x > ORIGIN - 150 && cc.x < MAX + 300 && cc.z > ORIGIN - 150 && cc.z < MAX + 150;
+      im.castShadow = type !== 'bush' && type !== 'conifer' && urban; im.receiveShadow = true;
       group.add(im);
     }
   }

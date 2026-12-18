@@ -195,7 +195,7 @@ export function makeBlockTexture() {
 
 export const GROUND_GLSL = /* glsl */`
 uniform sampler2D uBlocks;
-uniform float uTime, uNight, uWet;
+uniform float uTime, uNight, uWet; uniform vec4 uHead;
 varying vec3 vWP; varying vec3 vWN;
 ${GLSL_COMMON}
 const float ORIGIN = ${ORIGIN.toFixed(1)}; const float CELLW = ${CELL.toFixed(1)}; const float MAXC = ${MAX.toFixed(1)};
@@ -338,6 +338,15 @@ vec4 groundSurface(vec3 p, vec3 n, out vec3 emis, out float puddle, out float me
     vec3 lampCol = vec3(1.0,0.72,0.42);
     emis += lampCol * (l1 + l2) * col * 3.2 * uNight;
   }
+  // player car headlights projected onto the ground
+  if (uHead.w > 0.01) {
+    vec2 d = q - uHead.xy; vec2 f = vec2(sin(uHead.z), cos(uHead.z)); float along = dot(d, f); float lat = dot(d, vec2(f.y, -f.x));
+    if (along > 0.5 && along < 60.) {
+      float cone = smoothstep(along * 0.42 + 1.2, along * 0.12, abs(lat));
+      float fall = smoothstep(60., 6., along) * smoothstep(0.5, 4., along);
+      emis += vec3(1., .95, .85) * col * cone * fall * uHead.w * 5.;
+    }
+  }
   return vec4(col, rough);
 }
 `;
@@ -346,7 +355,7 @@ export function makeGroundMaterial(blockTex) {
   const mat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.9, metalness: 0 });
   mat.onBeforeCompile = (sh) => {
     sh.uniforms.uBlocks = { value: blockTex };
-    sh.uniforms.uTime = G.U.uTime; sh.uniforms.uNight = G.U.uNight; sh.uniforms.uWet = G.U.uWet;
+    sh.uniforms.uTime = G.U.uTime; sh.uniforms.uNight = G.U.uNight; sh.uniforms.uWet = G.U.uWet; sh.uniforms.uHead = G.U.uHead;
     sh.vertexShader = sh.vertexShader
       .replace('#include <common>', '#include <common>\nvarying vec3 vWP; varying vec3 vWN;')
       .replace('#include <begin_vertex>', '#include <begin_vertex>\nvWP = (modelMatrix*vec4(position,1.)).xyz; vWN = normalize(mat3(modelMatrix)*normal);');

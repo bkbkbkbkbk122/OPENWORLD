@@ -31,7 +31,7 @@ export function buildProps(world) {
   const scene = G.scene; const group = new THREE.Group(); group.name = 'props'; scene.add(group);
   const metal = new THREE.MeshStandardMaterial({ color: 0x3a3d42, roughness: 0.45, metalness: 0.8 });
   // ---------------- street lamps
-  const pole = new THREE.CylinderGeometry(0.09, 0.14, 8, 8).translate(0, 4, 0);
+  const pole = new THREE.CylinderGeometry(0.09, 0.14, 8, 5, 1, true).translate(0, 4, 0);
   const arm = new THREE.BoxGeometry(2.4, 0.12, 0.12).translate(-1.2, 7.9, 0);
   const lampGeo = mergeGeometries([pole, arm]);
   const headGeo = new THREE.BoxGeometry(0.9, 0.18, 0.42).translate(-2.3, 7.8, 0);
@@ -50,11 +50,11 @@ export function buildProps(world) {
       }
     }
   }
-  instancedChunks(group, lamps, lampGeo, metal);
+  instancedChunks(group, lamps, lampGeo, metal, { shadow: false });
   instancedChunks(group, lamps, headGeo, headMat, { shadow: false });
   for (const l of lamps) world.collision.add(l.x - .15, l.z - .15, l.x + .15, l.z + .15, CURB + 8, 'pole');
   // ---------------- traffic signals: a post on each corner, light colours driven per frame
-  const sigPost = mergeGeometries([new THREE.CylinderGeometry(0.1, 0.12, 5.5, 8).translate(0, 2.75, 0), new THREE.BoxGeometry(0.35, 1.05, 0.3).translate(0, 5.1, 0)]);
+  const sigPost = mergeGeometries([new THREE.CylinderGeometry(0.1, 0.12, 5.5, 5, 1, true).translate(0, 2.75, 0), new THREE.BoxGeometry(0.35, 1.05, 0.3).translate(0, 5.1, 0)].map(g => g.toNonIndexed()));
   const sigs = []; const lights = [];
   for (let i = 0; i <= N; i++) for (let j = 0; j <= N; j++) {
     const X = ORIGIN + i * CELL, Z = ORIGIN + j * CELL; const o = HALF_ROAD + 0.8;
@@ -67,8 +67,8 @@ export function buildProps(world) {
       for (let c = 0; c < 3; c++) lights.push({ x: x + dx, y: CURB + 5.45 - c * 0.33, z: z + dz, r: rot, i, j, axis, c });
     }
   }
-  instancedChunks(group, sigs, sigPost, new THREE.MeshStandardMaterial({ color: 0x2a2c30, roughness: 0.5, metalness: 0.6 }));
-  const bulbGeo = new THREE.SphereGeometry(0.12, 8, 6);
+  instancedChunks(group, sigs, sigPost, new THREE.MeshStandardMaterial({ color: 0x2a2c30, roughness: 0.5, metalness: 0.6 }), { shadow: false });
+  const bulbGeo = new THREE.IcosahedronGeometry(0.12, 0);
   const bulbMat = new THREE.MeshBasicMaterial({ color: 0xffffff, toneMapped: false });
   const bulbs = instancedChunks(group, lights, bulbGeo, bulbMat, { shadow: false });
   const OFF = new THREE.Color(0.06, 0.06, 0.06), RED = new THREE.Color(4, 0.2, 0.15), YEL = new THREE.Color(4, 2.4, 0.2), GRN = new THREE.Color(0.2, 4, 1.2);
@@ -95,7 +95,7 @@ export function buildProps(world) {
     bins.push({ x: x0 + 6, y: CURB, z: z0 - 0.6 }); bins.push({ x: x0 + L - 6, y: CURB, z: z0 + L + 0.6 });
     hyd.push({ x: x0 - 0.8, y: CURB, z: z0 + 12 }); hyd.push({ x: x0 + L + 0.8, y: CURB, z: z0 + L - 12 });
   }
-  instancedChunks(group, benches, benchGeo, new THREE.MeshStandardMaterial({ color: 0x6b4a32, roughness: 0.8 }));
+  instancedChunks(group, benches, benchGeo, new THREE.MeshStandardMaterial({ color: 0x6b4a32, roughness: 0.8 }), { shadow: false });
   instancedChunks(group, bins, binGeo, new THREE.MeshStandardMaterial({ color: 0x2f4a3a, roughness: 0.6, metalness: 0.4 }));
   instancedChunks(group, hyd, hydGeo, new THREE.MeshStandardMaterial({ color: 0xc0281e, roughness: 0.5, metalness: 0.3 }));
   world.benches = benches;

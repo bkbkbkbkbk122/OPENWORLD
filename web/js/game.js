@@ -96,6 +96,10 @@ export function update(dt) {
   if (P.vehicle) { I[0].set(P.vehicle.x, P.vehicle.y, P.vehicle.z, P.vehicle.dims.W * 0.9 + 0.8); I[1].set(P.vehicle.x - Math.sin(P.vehicle.heading) * P.vehicle.dims.L * 0.4, P.vehicle.y, P.vehicle.z - Math.cos(P.vehicle.heading) * P.vehicle.dims.L * 0.4, P.vehicle.dims.W * 0.9 + 0.6); }
   else { I[0].set(P.x, P.y, P.z, 0.9); I[1].set(0, -999, 0, 1); }
   let k = 2; for (const p of G.npc.list) { if (k > 3) break; if (Math.hypot(p.x - P.x, p.z - P.z) < 30) I[k++].set(p.x, p.y, p.z, 0.7); } for (; k < 4; k++) I[k].set(0, -999, 0, 1);
+  // headlights on the road + distance culling of vegetation chunks
+  const hv = P.vehicle; const hOn = hv && !hv.dead && !hv.lightsBroken && !hv.isBoat && (hv.lightsOn || G.U.uNight.value > 0.4 || G.weather.cur.rain > 0.3);
+  G.U.uHead.value.set(hv ? hv.x : 0, hv ? hv.z : 0, hv ? hv.heading : 0, hOn ? Math.max(G.U.uNight.value, 0.35) : 0);
+  if (G.frame % 20 === 0) { const c = G.camera.position, far = G.engine.preset.far * 0.55 + 250; for (const m of G.world.veg.group.children) { const bs = m.boundingSphere; if (!bs) continue; m.visible = Math.hypot(bs.center.x - c.x, bs.center.z - c.z) - bs.radius < far; } }
   // health / stamina regen
   if (st.health > 0 && st.health < 100) st.health = Math.min(100, st.health + dt * (st.health < 30 ? 0.6 : 0.25));
   // audio mix

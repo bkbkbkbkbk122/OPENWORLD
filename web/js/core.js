@@ -19,6 +19,7 @@ export const G = {
     uInteract: { value: [new THREE.Vector4(0, -999, 0, 1), new THREE.Vector4(0, -999, 0, 1), new THREE.Vector4(0, -999, 0, 1), new THREE.Vector4(0, -999, 0, 1)] },
     uCamPos: { value: new THREE.Vector3() },
     uLightning: { value: 0 },
+    uHead: { value: new THREE.Vector4(0, 0, 0, 0) },   // player headlights: x, z, heading, intensity
   },
   input: null, world: null, player: null, vehicles: [], peds: [], ui: null, audio: null,
   state: { cash: 2500, wanted: 0, health: 100, stamina: 100, owned: [], garage: [], properties: [], missionsDone: [], outfit: null, stats: { distance: 0, crashes: 0, races: 0, earned: 0, jumps: 0 }, collect: [] },
