@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Synthwave sun over the sea with a palm silhouette -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+    <path android:pathData="M54,30 A22,22 0 0,1 76,52 L32,52 A22,22 0 0,1 54,30 Z">
+        <aapt:attr name="android:fillColor" xmlns:aapt="http://schemas.android.com/aapt">
+            <gradient android:type="linear" android:startX="54" android:startY="30" android:endX="54" android:endY="52">
+                <item android:offset="0" android:color="#FFFFC94A" />
+                <item android:offset="1" android:color="#FFFF3D8B" />
+            </gradient>
+        </aapt:attr>
+    </path>
+    <path android:fillColor="#1A0B2A" android:pathData="M32,44h44v2h-44z M32,48h44v1.6h-44z" />
+    <path android:fillColor="#FF29E3D8" android:pathData="M28,54h52v2h-52z M33,59h42v1.6h-42z M38,63.5h32v1.4h-32z" />
+    <path android:fillColor="#FF0A0410" android:pathData="M64,72 C64,62 65,54 67,46 L68.5,46 C67,54 66.5,62 67,72 Z M67.5,45 C61,42 56,44 52,48 C57,44 62,44 66,46 C60,47 56,51 54,55 C58,50 63,48 67,47 C66,51 66,55 67,58 C67.5,54 68,50 68.5,47 C71,50 73,54 74,58 C74,53 72,49 69.5,46.5 C74,46 78,47 82,50 C78,46 73,44.5 68.5,45.5 C71,42 75,41 79,41.5 C74,39.5 70,41 67.5,45 Z" />
+</vector>

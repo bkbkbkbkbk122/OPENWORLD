@@ -470,7 +470,7 @@ export function buildVehicle(spec, color) {
   root.traverse(o => { if (o.isMesh && o !== body) o.receiveShadow = true; });
   return {
     root, susp, body, paint, lights, wheels, steering: wheelG, siren, spec, P,
-    dims: { L: P.L, W: P.W, H: P.H, wb: spec.WB, R: P.R, axleRear: P.xr - (P.xr + P.xfw) / 2, axleFront: P.xfw - (P.xr + P.xfw) / 2, seat: new THREE.Vector3(-0.38 * 1, P.rideH + 0.75, sx - (P.xr + P.xfw) / 2), eye: new THREE.Vector3(0.38, beltY + 0.32, sx - (P.xr + P.xfw) / 2 + 0.05) },
+    dims: { L: P.L, W: P.W, H: P.H, wb: spec.WB, R: P.R, axleRear: P.xr - (P.xr + P.xfw) / 2, axleFront: P.xfw - (P.xr + P.xfw) / 2, seat: new THREE.Vector3(0.38, Math.min(P.rideH - 0.08, P.H - 1.4), sx - (P.xr + P.xfw) / 2 - 0.1), eye: new THREE.Vector3(0.38, Math.min(P.rideH - 0.08, P.H - 1.4) + 1.2, sx - (P.xr + P.xfw) / 2 + 0.05) },
   };
 }
 

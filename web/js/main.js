@@ -27,7 +27,8 @@ async function boot() {
   await step(5, 'Laying out Vice Bay…');
   const world = {
     collision: new Collision(), specials: [], helipads: [], towers: [], lights: [], billboards: [], neon: [], pools: [],
-    mansions: [], houses: [], parks: [], plazas: [], fountains: [],
+    mansions: [], houses: [], parks: [], plazas: [], fountains: [], climbables: [], ladders: [],
+    reserved: new Set(['10,12', '7,12', '12,6', '9,6']),
   };
   G.world = world;
   const blockTex = makeBlockTexture();
@@ -56,6 +57,7 @@ async function boot() {
     hour(h) { G.weather.hour = h; G.weather.frozen = true; G.weather.envTimer = 0; },
     weather(k) { G.weather.set(k, true); },
     tick(n = 1, dt = 1 / 30) { for (let i = 0; i < n; i++) frame(dt, true); },
+    play() { G.freeCam = false; document.getElementById('mainmenu').classList.add('hidden'); document.getElementById('hud').classList.remove('hidden'); G.paused = false; },
   };
   if (params.has('hour')) __ow.hour(parseFloat(params.get('hour')));
   if (params.has('weather')) __ow.weather(params.get('weather'));

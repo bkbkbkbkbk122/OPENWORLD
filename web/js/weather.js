@@ -61,7 +61,7 @@ export class Weather {
   makeRain() {
     const n = 7000;
     const geo = new THREE.InstancedBufferGeometry();
-    geo.setAttribute('position', new THREE.Float32BufferAttribute([-0.012, 0, 0, 0.012, 0, 0, 0.012, 1, 0, -0.012, 1, 0], 3));
+    geo.setAttribute('position', new THREE.Float32BufferAttribute([-0.006, 0, 0, 0.006, 0, 0, 0.006, 1, 0, -0.006, 1, 0], 3));
     geo.setIndex([0, 1, 2, 0, 2, 3]);
     const off = new Float32Array(n * 4); for (let i = 0; i < n * 4; i++) off[i] = Math.random();
     geo.setAttribute('aOff', new THREE.InstancedBufferAttribute(off, 4)); geo.instanceCount = n;
@@ -76,7 +76,7 @@ export class Weather {
           vec2 xz = c.xz + mod(aOff.xz*R*2. - c.xz + R, R*2.) - R;
           vec2 slant = uWindDir * uWind * 0.45;
           vec3 p = vec3(xz.x, y, xz.y);
-          float len = 0.9 + aOff.w*0.6;
+          float len = 0.6 + aOff.w*0.4;
           vec3 base = p + vec3(position.x, 0., 0.);
           // billboard the streak sideways toward camera
           vec3 toC = normalize(cameraPosition - p); vec3 side = normalize(cross(vec3(0.,1.,0.), toC));
@@ -84,7 +84,7 @@ export class Weather {
           vA = step(aOff.x, uRain) * (1. - smoothstep(R*.6, R, length(xz - c.xz)));
           gl_Position = projectionMatrix * viewMatrix * vec4(wp, 1.);
         }`,
-      fragmentShader: `uniform vec3 uAmbient; varying float vA; void main(){ if (vA < .01) discard; gl_FragColor = vec4(uAmbient*1.6+.15, .32*vA); }`,
+      fragmentShader: `uniform vec3 uAmbient; varying float vA; void main(){ if (vA < .01) discard; gl_FragColor = vec4(uAmbient*1.4+.12, .16*vA); }`,
       transparent: true, depthWrite: false,
     });
     this.rain = new THREE.Mesh(geo, this.rainMat); this.rain.frustumCulled = false; this.rain.renderOrder = 5;

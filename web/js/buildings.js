@@ -199,6 +199,7 @@ export function generateBuildings(world) {
   const specials = world.specials; // places of interest filled for gameplay (shops, elevators...)
   for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
     const t = blockType(i, j);
+    if (world.reserved && world.reserved.has(i + ',' + j)) continue;
     const r = rng(i * 7919 + j * 104729 + 17);
     const bx0 = ORIGIN + i * CELL + HALF_ROAD + WORLD.WALK, bz0 = ORIGIN + j * CELL + HALF_ROAD + WORLD.WALK;
     const L = CELL - WORLD.ROAD - WORLD.WALK * 2; // 76m lot
@@ -259,6 +260,7 @@ export function generateBuildings(world) {
         const cx = bx0 + side * (a + 0.5), cz = bz0 + side * (b + 0.5);
         addBox(cx, cz, w, d, h, color, style, seed, style === 2 ? 3.4 : 3.6);
         const top = y0 + h;
+        if (h < 45 && r() < 0.35) world.climbables.push({ cx, cz, w, d, top });
         if (r() < 0.5) B.cyl(cx + (r() - .5) * w * .4, cz + (r() - .5) * d * .4, 1.8, top, top + 4, [0.45, 0.35, 0.28], STYLE.PLAIN, seed, 10); // water tank
         for (let k = 0; k < 3; k++) B.box(cx + (r() - .5) * w * .7, cz + (r() - .5) * d * .7, 1.5, 1.2, top, top + 1.1, [0.6, 0.61, 0.62], STYLE.PLAIN, seed);
         if (r() < 0.25) world.billboards.push({ x: cx, z: cz, y: top, w, d, seed });

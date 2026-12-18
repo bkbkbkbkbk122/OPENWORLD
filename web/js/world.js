@@ -86,9 +86,20 @@ export function bridgeHeight(x, z) {
   return Math.max(isl, deck + (isl - deck) * smooth(x1, x1 + 60, x));
 }
 
+// stunt ramps: {x, z, h (heading), len, w, ht}
+export const RAMPS = [];
+function rampHeight(x, z) {
+  for (const r of RAMPS) {
+    const dx = x - r.x, dz = z - r.z; const fx = Math.sin(r.h), fz = Math.cos(r.h);
+    const a = dx * fx + dz * fz, l = dx * fz - dz * fx;
+    if (a > 0 && a < r.len && Math.abs(l) < r.w / 2) return r.base + r.ht * (a / r.len);
+  }
+  return null;
+}
 // Gameplay ground height (what wheels and feet stand on)
 export function groundHeight(x, z) {
   const b = bridgeHeight(x, z); if (b !== null) return b;
+  if (RAMPS.length) { const rh = rampHeight(x, z); if (rh !== null) return rh; }
   if (x >= ORIGIN - 8 && x <= MAX + 8 && z >= ORIGIN - 8 && z <= MAX + 8) {
     const lx = ((x - ORIGIN) % CELL + CELL) % CELL, lz = ((z - ORIGIN) % CELL + CELL) % CELL;
     const inBlock = lx > HALF_ROAD && lx < CELL - HALF_ROAD && lz > HALF_ROAD && lz < CELL - HALF_ROAD;
