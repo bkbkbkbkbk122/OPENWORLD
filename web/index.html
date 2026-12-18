@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<title>OPENWORLD — Vice Bay</title>
+<link rel="stylesheet" href="css/style.css">
+<script type="importmap">
+{ "imports": { "three": "./vendor/three/three.module.js", "three/addons/": "./vendor/three/addons/" } }
+</script>
+</head>
+<body>
+<canvas id="game"></canvas>
+
+<div id="loading">
+  <div class="logo">OPEN<span>WORLD</span></div>
+  <div class="sub">VICE BAY</div>
+  <div class="bar"><div id="loadbar"></div></div>
+  <div id="loadtext">Starting engine…</div>
+</div>
+
+<div id="mainmenu" class="hidden">
+  <div class="menu-bg"></div>
+  <div class="menu-panel">
+    <div class="logo">OPEN<span>WORLD</span></div>
+    <div class="sub">VICE BAY</div>
+    <button id="btn-continue" class="mbtn">Continue</button>
+    <button id="btn-new" class="mbtn">New Game</button>
+    <button id="btn-settings-main" class="mbtn ghost">Settings</button>
+    <div class="hint">Touch: left stick to move, drag right side to look. Keyboard: WASD, Shift sprint, Space jump/handbrake, F enter car, E interact, Mouse/Q to shoot, C camera, M map, Esc pause.</div>
+  </div>
+</div>
+
+<div id="hud" class="hidden">
+  <div id="topright">
+    <div id="cash">$0</div>
+    <div id="stars"></div>
+    <div id="clock">12:00</div>
+  </div>
+  <div id="bars"><div class="hbar"><div id="hp"></div></div><div class="hbar armor"><div id="stam"></div></div></div>
+  <canvas id="minimap" width="220" height="220"></canvas>
+  <div id="speedo" class="hidden"><div id="spd">0</div><div class="unit">MPH</div><div id="gear">N</div><div id="carname"></div><div class="dmg"><div id="dmgbar"></div></div></div>
+  <div id="objective"></div>
+  <div id="notify"></div>
+  <div id="prompt" class="hidden"></div>
+  <div id="bigmsg" class="hidden"></div>
+  <div id="radio" class="hidden"></div>
+  <button id="btn-pause" class="ibtn">❚❚</button>
+  <button id="btn-map" class="ibtn">MAP</button>
+  <button id="btn-phone" class="ibtn">☎</button>
+</div>
+
+<div id="touch" class="hidden">
+  <div id="stick" class="tctl" data-id="stick"><div id="knob"></div></div>
+  <div id="lookzone"></div>
+  <button class="tbtn tctl" data-id="jump" data-k="jump">JUMP</button>
+  <button class="tbtn tctl" data-id="sprint" data-k="sprint">RUN</button>
+  <button class="tbtn tctl" data-id="enter" data-k="enter">CAR</button>
+  <button class="tbtn tctl" data-id="act" data-k="act">USE</button>
+  <button class="tbtn tctl red" data-id="shoot" data-k="shoot">FIRE</button>
+  <button class="tbtn tctl" data-id="gas" data-k="gas">GAS</button>
+  <button class="tbtn tctl" data-id="brake" data-k="brake">BRK</button>
+  <button class="tbtn tctl" data-id="hbrake" data-k="hbrake">HB</button>
+  <button class="tbtn tctl" data-id="cam" data-k="cam">CAM</button>
+  <button class="tbtn tctl" data-id="horn" data-k="horn">HORN</button>
+  <button class="tbtn tctl" data-id="steerL" data-k="steerL">◀</button>
+  <button class="tbtn tctl" data-id="steerR" data-k="steerR">▶</button>
+</div>
+
+<div id="overlay" class="hidden"></div>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
