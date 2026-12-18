@@ -116,17 +116,19 @@ export function buildProps(world) {
   });
   world.adMats = adMats;
   const frameMat = new THREE.MeshStandardMaterial({ color: 0x222428, roughness: 0.5, metalness: 0.7 });
+  const frames = [], panels = adMats.map(() => []);
+  const m4 = new THREE.Matrix4();
   for (const b of world.billboards) {
     const w = Math.min(16, b.w * 0.8), h = w * 0.375;
-    const g = new THREE.Group();
-    const panel = new THREE.Mesh(new THREE.PlaneGeometry(w, h), adMats[Math.floor(b.seed * 97) % adMats.length]);
-    panel.position.y = 4 + h / 2; g.add(panel);
-    const back = new THREE.Mesh(new THREE.BoxGeometry(w + 0.4, h + 0.4, 0.3), frameMat); back.position.set(0, 4 + h / 2, -0.2); g.add(back);
-    for (const s of [-1, 1]) { const leg = new THREE.Mesh(new THREE.BoxGeometry(0.3, 4.5, 0.3), frameMat); leg.position.set(s * w * 0.35, 2.25, -0.3); g.add(leg); }
     const rot = Math.floor(b.seed * 4) * Math.PI / 2;
-    g.position.set(b.x, b.y, b.z); g.rotation.y = rot; group.add(g);
-    g.traverse(o => { if (o.isMesh) { o.castShadow = true; } });
+    m4.makeRotationY(rot).setPosition(b.x, b.y, b.z);
+    const add = (geo, list) => { geo.applyMatrix4(m4); list.push(geo.index ? geo.toNonIndexed() : geo); };
+    add(new THREE.PlaneGeometry(w, h).translate(0, 4 + h / 2, 0), panels[Math.floor(b.seed * 97) % adMats.length]);
+    add(new THREE.BoxGeometry(w + 0.4, h + 0.4, 0.3).translate(0, 4 + h / 2, -0.2), frames);
+    for (const s of [-1, 1]) add(new THREE.BoxGeometry(0.3, 4.5, 0.3).translate(s * w * 0.35, 2.25, -0.3), frames);
   }
+  if (frames.length) { const fm = new THREE.Mesh(mergeGeometries(frames.map(g => { g.deleteAttribute('uv'); return g; })), frameMat); fm.castShadow = true; group.add(fm); }
+  panels.forEach((list, i) => { if (list.length) group.add(new THREE.Mesh(mergeGeometries(list), adMats[i])); });
   // ---------------- neon hotel signs (Ocean Drive)
   const neonNames = ['CORAL', 'FLAMINGO', 'MARLIN', 'BLUMOON', 'STARLITE', 'PALMS', 'AVALON', 'NEPTUNE', 'COLONY', 'SUNSET'];
   const neonCols = ['#ff3d8b', '#29e3d8', '#c46bff', '#ffd24a', '#5ab0ff', '#ff7a3a'];

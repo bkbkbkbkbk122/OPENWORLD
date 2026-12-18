@@ -174,12 +174,16 @@ export class Missions {
     spots.push([ISLX(), 9, -120], [1720, 40, -165], [1100, WORLD.SEA + 0.8, -100], [-200, 0.8, 1200], [200, 53, 1060], [-600, 17, 1080], [0, 1, -2000], [960, 4.5, 860], [WORLD.MAX + 60, 1, 250], [-890, 1, -890], [890, 1, -890], [-890, 1, 890]);
     this.packages = spots.slice(0, 40).map(([x, y, z], i) => ({ i, x, y: Math.max(y, groundHeight(x, z) + 0.8), z }));
     const pg = new THREE.OctahedronGeometry(0.4); const pm = new THREE.MeshStandardMaterial({ color: 0x2bff88, emissive: 0x15ff70, emissiveIntensity: 1.5, roughness: 0.3 });
-    for (const p of this.packages) { if (G.state.collect.includes(p.i)) continue; p.mesh = new THREE.Mesh(pg, pm); p.mesh.position.set(p.x, p.y, p.z); this.markers.add(p.mesh); }
+    this.pkgMesh = new THREE.InstancedMesh(pg, pm, this.packages.length); this.pkgMesh.frustumCulled = false; this.markers.add(this.pkgMesh);
+    for (const p of this.packages) p.live = !G.state.collect.includes(p.i);
     this.taxi = null; this.fish = null;
   }
   updateActivities(dt, player, input, px, pz, py) {
     // packages
-    for (const p of this.packages) { if (!p.mesh) continue; p.mesh.rotation.y += dt * 2; p.mesh.position.y = p.y + Math.sin(G.time * 2 + p.i) * 0.15; if (Math.hypot(p.x - px, p.z - pz) < 1.8 && Math.abs(p.y - py - 1) < 2.2) { this.markers.remove(p.mesh); p.mesh = null; G.state.collect.push(p.i); const n = G.state.collect.length; G.game.addCash(250); notify(`Hidden package ${n}/${this.packages.length} (+$250)`); G.audio && G.audio.cash(); if (n === this.packages.length) { G.game.addCash(25000); G.ui.bigMessage('ALL PACKAGES FOUND', '+$25,000', 4000); } } }
+    const m4 = this._m4 || (this._m4 = new THREE.Matrix4()), q = this._q || (this._q = new THREE.Quaternion()), one = new THREE.Vector3(1, 1, 1), zero = new THREE.Vector3(0, 0, 0), pos = new THREE.Vector3();
+    for (const p of this.packages) { pos.set(p.x, p.y + Math.sin(G.time * 2 + p.i) * 0.15, p.z); q.setFromAxisAngle(new THREE.Vector3(0, 1, 0), G.time * 2 + p.i); m4.compose(pos, q, p.live ? one : zero); this.pkgMesh.setMatrixAt(p.i, m4); }
+    this.pkgMesh.instanceMatrix.needsUpdate = true;
+    for (const p of this.packages) { if (!p.live) continue; if (Math.hypot(p.x - px, p.z - pz) < 1.8 && Math.abs(p.y - py - 1) < 2.2) { p.live = false; G.state.collect.push(p.i); const n = G.state.collect.length; G.game.addCash(250); notify(`Hidden package ${n}/${this.packages.length} (+$250)`); G.audio && G.audio.cash(); if (n === this.packages.length) { G.game.addCash(25000); G.ui.bigMessage('ALL PACKAGES FOUND', '+$25,000', 4000); } } }
     // races
     if (this.race) return this.updateRace(dt, player, px, pz);
     if (player.vehicle) for (const r of this.races) { if (Math.hypot(r.start[0] - px, r.start[1] - pz) < 8) { G.ui.prompt(`<kbd>E</kbd> Race: ${r.name} (target ${r.target}s)`); if (input.act) { this.race = { r, cpi: 0, t: 0 }; G.ui.bigMessage(r.name.toUpperCase(), '3… 2… 1… GO!', 1800); this.beam.material.uniforms.uC.value.set(0x29e3d8); const c = r.cps[0]; this.beam.visible = true; this.beam.position.set(c[0], groundHeight(c[0], c[1]), c[1]); G.gps = { x: c[0], z: c[1], mission: true }; } } }

@@ -2,6 +2,7 @@
 // shoreline foam, depth tint and rain ripples.
 import * as THREE from 'three';
 import { G, WORLD, GLSL_COMMON } from './core.js';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
 const WATER_GLSL = /* glsl */`
 ${GLSL_COMMON}
@@ -76,14 +77,17 @@ export function buildWater(scene) {
 }
 
 export function addPools(scene, pools, poolMat) {
+  // all rims in one mesh, all water surfaces in another: 2 draw calls for every pool in the city
   const tile = new THREE.MeshStandardMaterial({ color: 0xe8f4f6, roughness: 0.4 });
-  const g = new THREE.Group();
+  const rims = [], waters = [];
   for (const p of pools) {
-    const rim = new THREE.Mesh(new THREE.BoxGeometry(p.w + 1.2, 0.35, p.d + 1.2), tile);
-    rim.position.set(p.x, p.y + 0.17, p.z); rim.receiveShadow = true; g.add(rim);
-    const w = new THREE.Mesh(new THREE.PlaneGeometry(p.w, p.d).rotateX(-Math.PI / 2), poolMat);
-    w.position.set(p.x, p.y + 0.36, p.z); g.add(w);
+    const r = p.round ? new THREE.CylinderGeometry(p.w / 2 + 0.6, p.w / 2 + 0.6, 0.35, 32) : new THREE.BoxGeometry(p.w + 1.2, 0.35, p.d + 1.2);
+    r.translate(p.x, p.y + 0.17, p.z); rims.push(r.index ? r.toNonIndexed() : r);
+    const w = p.round ? new THREE.CircleGeometry(p.w / 2, 32).rotateX(-Math.PI / 2) : new THREE.PlaneGeometry(p.w, p.d).rotateX(-Math.PI / 2);
+    w.translate(p.x, p.y + 0.36, p.z); waters.push(w.index ? w.toNonIndexed() : w);
   }
+  const g = new THREE.Group();
+  if (rims.length) { const rm = new THREE.Mesh(mergeGeometries(rims), tile); rm.receiveShadow = true; g.add(rm); const wm = new THREE.Mesh(mergeGeometries(waters), poolMat); g.add(wm); }
   scene.add(g);
   return g;
 }

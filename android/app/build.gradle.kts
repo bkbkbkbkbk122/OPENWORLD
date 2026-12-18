@@ -26,8 +26,8 @@ android {
 }
 
 dependencies {
+    implementation(platform("org.jetbrains.kotlin:kotlin-bom:1.8.22")) // keeps kotlin-stdlib-jdk7/8 aligned
     implementation("androidx.webkit:webkit:1.11.0")
-    implementation("androidx.appcompat:appcompat:1.7.0")
 }
 
 // Bundle the web game into the APK assets before every build.
