@@ -7,7 +7,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
 const { N, CELL, ORIGIN, MAX, CURB } = WORLD;
 
-export function instancedChunks(group, list, geo, mat, { shadow = true, chunk = 500 } = {}) {
+export function instancedChunks(group, list, geo, mat, { shadow = true, chunk = 950 } = {}) {
   const by = new Map(); const meshes = [];
   for (const it of list) { const k = Math.floor(it.x / chunk) + ',' + Math.floor(it.z / chunk); let a = by.get(k); if (!a) by.set(k, a = []); a.push(it); }
   const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), s = new THREE.Vector3(), p = new THREE.Vector3(), up = new THREE.Vector3(0, 1, 0);

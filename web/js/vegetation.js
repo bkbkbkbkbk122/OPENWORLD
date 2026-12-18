@@ -318,7 +318,7 @@ export function buildVegetation(world, preset) {
     add(h > 40 || r() < 0.6 ? 'conifer' : 'oak', x, z, 1 + r() * 0.4);
   }
   // build chunked instanced meshes
-  const CH = 600; const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), sv = new THREE.Vector3(), pv = new THREE.Vector3(), up = new THREE.Vector3(0, 1, 0);
+  const CH = 900; const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), sv = new THREE.Vector3(), pv = new THREE.Vector3(), up = new THREE.Vector3(0, 1, 0);
   for (const [type, list] of Object.entries(inst)) {
     const byChunk = new Map();
     for (const it of list) { const k = Math.floor(it[0] / CH) + ',' + Math.floor(it[2] / CH); let a = byChunk.get(k); if (!a) byChunk.set(k, a = []); a.push(it); }

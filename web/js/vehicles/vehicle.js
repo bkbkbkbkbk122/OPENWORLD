@@ -296,8 +296,14 @@ export class Vehicle {
     if (this.isBoat && this.speed > 3 && Math.random() < dt * 30) G.fx && G.fx.emit('splash', this.x - Math.sin(this.heading) * this.dims.L * 0.45, WORLD.SEA, this.z - Math.cos(this.heading) * this.dims.L * 0.45, 0, 0, 0);
     this.sync(dt);
   }
+  setLod(far) {
+    const L = this.model.lod; if (!L || L.far === far) return; L.far = far;
+    for (const m of L.detail) m.visible = !far; for (const w of L.wheels) w.visible = !far; L.low.visible = far;
+    if (this.model.steering) this.model.steering.visible = !far;
+  }
   sync(dt) {
     const r = this.root;
+    if (this.model.lod) { const c = G.camera.position; const d2 = (c.x - this.x) ** 2 + (c.z - this.z) ** 2; this.setLod(d2 > 75 * 75 && this.driver !== 'player'); }
     r.position.set(this.x, this.y, this.z); r.rotation.y = this.heading;
     // suspension spring for bounce, body pitch/roll from acceleration + terrain
     this.bounceV += (-this.bounce * 120 - this.bounceV * 9) * dt; this.bounce += this.bounceV * dt;

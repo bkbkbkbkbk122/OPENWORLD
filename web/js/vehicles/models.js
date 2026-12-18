@@ -468,10 +468,38 @@ export function buildVehicle(spec, color) {
     wheels.push({ ...w, front, side: s, x, baseY: P.R });
   }
   root.traverse(o => { if (o.isMesh && o !== body) o.receiveShadow = true; });
+  const lod = optimizeVehicle(offset, body, lights, wheels, P, spec);
   return {
-    root, susp, body, paint, lights, wheels, steering: wheelG, siren, spec, P,
+    root, susp, body, paint, lights, wheels, steering: wheelG, siren, spec, P, lod,
     dims: { L: P.L, W: P.W, H: P.H, wb: spec.WB, R: P.R, axleRear: P.xr - (P.xr + P.xfw) / 2, axleFront: P.xfw - (P.xr + P.xfw) / 2, seat: new THREE.Vector3(0.38, Math.min(P.rideH - 0.08, P.H - 1.4), sx - (P.xr + P.xfw) / 2 - 0.1), eye: new THREE.Vector3(0.38, Math.min(P.rideH - 0.08, P.H - 1.4) + 1.2, sx - (P.xr + P.xfw) / 2 + 0.05) },
   };
+}
+
+// Merge every static accessory mesh per material (one draw call per material instead of dozens) and
+// build a low-detail wheel set for distant cars.
+function optimizeVehicle(offset, body, lights, wheels, P, spec) {
+  const lightMats = new Set(Object.values(lights).filter(m => m && m.isMaterial));
+  const groups = new Map();
+  for (const ch of [...offset.children]) {
+    if (!ch.isMesh || ch === body || Array.isArray(ch.material)) continue;
+    ch.updateMatrix();
+    let g = ch.geometry.clone(); g.applyMatrix4(ch.matrix); if (g.index) g = g.toNonIndexed();
+    const mat = ch.material; const keepUv = !!mat.map;
+    for (const k of Object.keys(g.attributes)) if (k !== 'position' && k !== 'normal' && !(k === 'uv' && keepUv)) g.deleteAttribute(k);
+    if (keepUv && !g.attributes.uv) g.setAttribute('uv', new THREE.Float32BufferAttribute(new Float32Array(g.attributes.position.count * 2), 2));
+    let a = groups.get(mat); if (!a) groups.set(mat, a = []); a.push(g); offset.remove(ch);
+  }
+  const detail = [], lightMeshes = [];
+  for (const [mat, geos] of groups) {
+    const m = new THREE.Mesh(mergeGeometries(geos), mat); m.receiveShadow = true;
+    m.castShadow = mat === body.material; offset.add(m);
+    if (lightMats.has(mat)) { lightMeshes.push(m); if (mat !== lights.head && mat !== lights.tail) detail.push(m); } else detail.push(m);
+  }
+  // low detail: 4 plain cylinders
+  const lw = []; for (const w of wheels) { const c = new THREE.CylinderGeometry(P.R, P.R, 0.24, 12).rotateX(Math.PI / 2); c.deleteAttribute('uv'); c.translate(w.steer.position.x, w.steer.position.y, w.steer.position.z); lw.push(c.toNonIndexed()); }
+  const low = new THREE.Mesh(mergeGeometries(lw), mats().tire); low.visible = false; offset.add(low);
+  for (const w of wheels) w.steer.traverse(o => { if (o.isMesh) o.castShadow = o.geometry === wheelGeos(P.R, 0.24, spec.wheel).tire || o.material === mats().tire; });
+  return { detail, low, wheels: wheels.map(w => w.steer), far: false };
 }
 
 function crossTex() { const c = document.createElement('canvas'); c.width = 256; c.height = 64; const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, 256, 64); x.fillStyle = '#d00'; x.fillRect(0, 26, 256, 12); x.fillRect(110, 4, 36, 56); x.fillRect(96, 18, 64, 28); x.fillStyle = '#d00'; x.font = 'bold 18px sans-serif'; x.fillText('EMS', 8, 22); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; }
