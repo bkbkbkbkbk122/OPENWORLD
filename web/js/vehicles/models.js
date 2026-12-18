@@ -557,7 +557,7 @@ function buildBike(spec, color) {
   add(new THREE.BoxGeometry(0.14, 0.05, 0.04), lights.tail, 0, (kind === 'sport' ? headY : R + 0.5), zr - 0.18);
   const steering = new THREE.Group(); lean.add(steering);
   return { root, susp, lean, body: null, paint: paintMat, lights, wheels, steering, spec, bike: true, P: { L: spec.L, W: spec.W, H: spec.H, R },
-    dims: { L: spec.L, W: spec.W, H: spec.H, wb: WB, R, axleRear: zr, axleFront: zf, seat: new THREE.Vector3(0, R + 0.5, zr + 0.4), eye: new THREE.Vector3(0, headY + 0.45, -0.1) } };
+    dims: { L: spec.L, W: spec.W, H: spec.H, wb: WB, R, axleRear: zr, axleFront: zf, seat: new THREE.Vector3(0, (kind === 'cruiser' ? R + 0.4 : headY - 0.07) - 0.86, zr + (kind === 'cruiser' ? 0.5 : 0.42)), eye: new THREE.Vector3(0, headY + 0.45, -0.1) } };
 }
 
 // ------------------------------------------------------------------ boats
